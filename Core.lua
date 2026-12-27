@@ -142,6 +142,41 @@ local function SetLocked(locked)
     window:SetMouseClickEnabled(not locked)
 end
 
+-- Clicking the happiness icon opens the pet page of the character window by
+-- clicking the game's own buttons, through Blizzard's click code. Calling
+-- ToggleCharacter from here would taint it: opening the window also updates
+-- the player's health text, and addon code may not touch that number.
+local OPEN_WINDOW = "/click CharacterMicroButton"
+local OPEN_PET_TAB = "/click PaperDollSidebarTab4"
+
+-- Sets up what the click does, right before it happens.
+local function PreparePetPageClick(button)
+    button:SetAttribute("macrotext", "")
+    if InCombatLockdown() then
+        Print("the character window can't be opened from here in combat.")
+    elseif CharacterStatsPanePetScrollBox:IsVisible() then
+        button:SetAttribute("macrotext", OPEN_WINDOW)   -- closes it again
+    elseif PaperDollFrame:IsVisible() then
+        button:SetAttribute("macrotext", OPEN_PET_TAB)
+    else
+        button:SetAttribute("macrotext", OPEN_WINDOW .. "\n" .. OPEN_PET_TAB)
+    end
+end
+
+-- An invisible button on the happiness icon, shown and hidden with it.
+local function CreatePetPageButton()
+    local button = CreateFrame("Button", nil, PetFrameHappiness, "InsecureActionButtonTemplate")
+    button:SetAllPoints()
+    button:RegisterForClicks("LeftButtonUp")
+    button:SetAttribute("useOnKeyDown", false)
+    button:SetAttribute("type", "macro")
+    -- Not OnClick: that one is Blizzard's, and has to stay so.
+    button:SetScript("PreClick", PreparePetPageClick)
+    -- It only takes clicks: hovering reaches the icon, for the game's tooltip.
+    button:SetMouseMotionEnabled(false)
+    window.petPageButton = button
+end
+
 -- The game's own happiness icon, moved from the pet frame to the window's
 -- corner, and back while the window is hidden. The game keeps updating it,
 -- and hides it without a hunter pet.
@@ -154,8 +189,7 @@ local function PlaceHappinessIcon(inWindow)
     else
         icon:SetPoint("LEFT", PetFrame, "RIGHT", 0, -4)   -- where the game has it
     end
-    -- In the window, clicks go through it, to drag the window.
-    icon:SetMouseClickEnabled(not inWindow)
+    window.petPageButton:SetShown(inWindow)
 end
 
 local function SetHidden(hidden)
@@ -330,6 +364,7 @@ events:SetScript("OnEvent", function(self, event, arg1)
             if db[key] == nil then db[key] = value end
         end
         CreateWindow()
+        CreatePetPageButton()
         Clear()
         ApplyPosition()
         SetLocked(db.locked)

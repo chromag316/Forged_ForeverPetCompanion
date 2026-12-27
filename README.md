@@ -21,10 +21,11 @@ the game hides them from addons for a while, the window keeps the last ones it c
 
 ## Pet buffs and debuffs
 
-Your pet's buffs are drawn below the pet frame, and its debuffs in a block of their own under
-them, like your own: the time left under each icon, and a colored border around debuffs.
-Hover one for its tooltip. They move, scale and hide with the pet frame, and work in combat. Longer lists wrap, up to 15 buffs
-and 15 debuffs. They replace the pet frame's own debuff icons, which leave some debuffs out.
+Your pet's debuffs are drawn above the pet frame and its buffs below it. They look like your own:
+from right to left, with the time left under each icon and a colored border around debuffs. Hover
+one for its tooltip. They move, scale and hide with the pet frame, and work in combat. Longer
+lists wrap, up to 15 buffs and 15 debuffs. They replace the pet frame's own debuff icons, which
+leave some debuffs out.
 
 ## Install
 
@@ -34,7 +35,8 @@ and enable it on the character select screen.
 ## Use
 
 Drag the window with the left mouse button. The pet frame's happiness icon
-sits in its corner, and is back on the pet frame while the window is hidden.
+sits in its corner, and is back on the pet frame while the window is hidden. Click it in the
+window to open or close the pet page of the character window (not in combat).
 
 - `/fpet show`, `/fpet hide`: show or hide the window.
 - `/fpet lock`, `/fpet unlock`: a locked window can't be dragged, and clicks go through it.

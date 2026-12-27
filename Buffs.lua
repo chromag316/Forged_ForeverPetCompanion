@@ -1,8 +1,8 @@
 local _, ns = ...
 
--- The pet's buffs, and its debuffs in a block of their own under them, below the
--- game's pet frame. They look like the player's own: the time left under each
--- icon, a colored border around debuffs.
+-- The pet's debuffs above the game's pet frame, and its buffs below it. They look
+-- like the player's own: from right to left, the time left under each icon, a
+-- colored border around debuffs.
 --
 -- The icons are drawn by Blizzard's aura container: the addon only says where
 -- they go and what they look like, so they keep working in combat, when the
@@ -11,12 +11,12 @@ local _, ns = ...
 local SIZE = 22
 local TIME_HEIGHT = 11  -- the time left, under the icon
 local SPACING = 4
-local DEBUFF_GAP = 12   -- between the buffs and the debuffs
 local PER_ROW = 5       -- about as wide as the pet frame
 local MAX_ICONS = 15    -- of each
 
--- Right below the pet frame, from the portrait's left edge.
-local LEFT, TOP = 5, -50
+-- From the pet frame's top right corner: where the rows end on the right, the
+-- bottom of the debuffs and the top of the buffs.
+local RIGHT, DEBUFFS_BOTTOM, BUFFS_TOP = -3, 0, -50
 
 local function SetUpIcon(button)
     button:SetSize(SIZE, SIZE + TIME_HEIGHT)
@@ -64,35 +64,38 @@ local function SetUpDebuffIcon(button)
     })
 end
 
-local container
+local containers = {}
 
-local function AddGroup(name, filter, setUp, gapAbove)
+-- One block of icons, starting in its given corner. More rows go away from the
+-- pet frame. A child of the pet frame, so it shows, moves and scales with it.
+local function CreateBlock(name, filter, setUp, corner, y, rowDirection)
+    local container = CreateFrame("AuraContainer", nil, PetFrame, "CustomAuraContainerTemplate")
+    container:SetPoint(corner, PetFrame, "TOPRIGHT", RIGHT, y)
+    container:SetFlowLayoutAnchorPoint(corner)
+    container:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Left, rowDirection)
+    container:SetFlowLayoutMaximumLineSize(PER_ROW * SIZE + (PER_ROW - 1) * SPACING)
+    container:SetUnit("pet")
     container:AddAuraGroup(name, filter, {
         maxFrameCount = MAX_ICONS,
         initializeFrame = setUp,
         layout = {
-            elementSpacing = SPACING, lineSpacing = SPACING, groupLineSpacing = gapAbove,
+            elementSpacing = SPACING, lineSpacing = SPACING,
             elementWidth = SIZE, elementHeight = SIZE + TIME_HEIGHT,
-            forceNewLine = true,   -- without buffs, the debuffs move up
         },
     })
+    table.insert(containers, container)
 end
 
 function ns.CreateBuffs()
-    -- A child of the pet frame, so it shows, moves and scales with it.
-    container = CreateFrame("AuraContainer", nil, PetFrame, "CustomAuraContainerTemplate")
-    container:SetPoint("TOPLEFT", PetFrame, "TOPLEFT", LEFT, TOP)
-    container:SetFlowLayoutMaximumLineSize(PER_ROW * SIZE + (PER_ROW - 1) * SPACING)
-    container:SetUnit("pet")
-    AddGroup("Buffs", "HELPFUL", SetUpIcon, 0)
-    AddGroup("Debuffs", "HARMFUL", SetUpDebuffIcon, DEBUFF_GAP)
+    CreateBlock("Debuffs", "HARMFUL", SetUpDebuffIcon, "BOTTOMRIGHT", DEBUFFS_BOTTOM, AnchorUtil.FlowDirection.Up)
+    CreateBlock("Buffs", "HELPFUL", SetUpIcon, "TOPRIGHT", BUFFS_TOP, AnchorUtil.FlowDirection.Down)
 
-    -- The pet frame's own debuff icons: a filtered selection, in the same
-    -- place. Ours show them all.
+    -- The pet frame's own debuff icons: a filtered selection of ours, and in
+    -- the way of the buffs.
     PetFrame.AuraFrameContainer:Hide()
 end
 
--- Another pet is still the unit "pet", so the container has to be told.
+-- Another pet is still the unit "pet", so the containers have to be told.
 function ns.RefreshBuffs()
-    if container then container:UpdateAllAuras() end
+    for _, container in ipairs(containers) do container:UpdateAllAuras() end
 end
