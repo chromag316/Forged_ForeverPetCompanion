@@ -5,11 +5,13 @@ local addonName, ns = ...
 local TITLE = "|cfff07d30Forged|r Forever Pet Companion"
 local COMMANDS = "/fpet [show, hide, lock, unlock, reset]"
 
-local WIDTH = 220
+-- The text uses the fonts of the game's tooltips, so it has their size.
+local WIDTH = 250       -- at least; a long title makes the window wider
 local MARGIN = 8
-local ROW = 15          -- height of a stat row
-local STATS_TOP = 28    -- where the stats start without the hunter pet lines
-local HUNTER_LINES = 40 -- height of loyalty, training points and experience
+local HELP_ROOM = 28    -- right of the title, for the help button
+local ROW = 17          -- height of a stat row
+local STATS_TOP = 30    -- where the stats start without the hunter pet lines
+local HUNTER_LINES = 43 -- height of loyalty, training points and experience
 
 local DEFAULTS = {
     point = "CENTER", relativePoint = "CENTER", x = 0, y = -180,
@@ -49,6 +51,12 @@ local function UpdateHunterLines()
     end
 end
 
+local function SetTitle(title)
+    window.title:SetText(title)
+    local needed = MARGIN + math.ceil(window.title:GetUnboundedStringWidth()) + HELP_ROOM
+    window:SetWidth(math.max(WIDTH, needed))
+end
+
 -- Lays the window out for a hunter pet, another pet, or no pet.
 local function Layout(hasPet, isHunterPet)
     window.loyalty:SetShown(isHunterPet)
@@ -58,7 +66,9 @@ local function Layout(hasPet, isHunterPet)
     local top = STATS_TOP + (isHunterPet and HUNTER_LINES or 0)
     for i, row in ipairs(statRows) do
         row:SetShown(hasPet)
-        row:SetPoint("TOPLEFT", MARGIN, -(top + (i - 1) * ROW))
+        local y = -(top + (i - 1) * ROW)
+        row:SetPoint("TOPLEFT", MARGIN, y)
+        row:SetPoint("TOPRIGHT", -MARGIN, y)
     end
     window:SetHeight(hasPet and top + #statRows * ROW + MARGIN or STATS_TOP + 4)
 end
@@ -82,12 +92,12 @@ local function Update()
     local isHunterPet = hasPet and ns.IsHunterPet()
     Layout(hasPet, isHunterPet)
     if not hasPet then
-        window.title:SetText("No active pet")
+        SetTitle("No active pet")
         return
     end
 
     local title = ns.PetTitle()
-    if title then window.title:SetText(title) end
+    if title then SetTitle(title) end
     if isHunterPet then UpdateHunterLines() end
     for _, row in ipairs(statRows) do
         local text, lines = row.stat.read()
@@ -174,8 +184,9 @@ end
 
 local function CreateExperienceBar()
     local frame = CreateFrame("Frame", nil, window, "BackdropTemplate")
-    frame:SetPoint("TOPLEFT", 6, -42)
-    frame:SetSize(WIDTH - 12, 21)
+    frame:SetPoint("TOPLEFT", 6, -45)
+    frame:SetPoint("TOPRIGHT", -6, -45)
+    frame:SetHeight(23)
     Backdrop(frame, 8)
 
     local bar = CreateFrame("StatusBar", nil, frame)
@@ -183,7 +194,7 @@ local function CreateExperienceBar()
     bar:SetPoint("BOTTOMRIGHT", -4, 4)
     bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
     bar:SetStatusBarColor(0.25, 0.45, 0.9)
-    bar.text = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    bar.text = bar:CreateFontString(nil, "OVERLAY", "GameTooltipText")
     bar.text:SetPoint("CENTER", 0, 1)
     window.xpFrame, window.xp = frame, bar
 end
@@ -203,12 +214,13 @@ end
 
 local function CreateStatRow(stat)
     local row = CreateFrame("Frame", nil, window)
-    row:SetSize(WIDTH - 2 * MARGIN, ROW)
+    row:SetHeight(ROW)
     row.stat = stat
-    local label = row:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    local label = row:CreateFontString(nil, "ARTWORK", "GameTooltipText")
+    label:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
     label:SetPoint("LEFT")
     label:SetText(stat.label)
-    row.value = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.value = row:CreateFontString(nil, "ARTWORK", "GameTooltipText")
     row.value:SetPoint("RIGHT")
     row.ShowTooltip = ShowStatTooltip
     row:SetScript("OnEnter", ShowStatTooltip)
@@ -255,16 +267,17 @@ local function CreateWindow()
         db.point, db.relativePoint, db.x, db.y = point, relativePoint, x, y
     end)
 
-    window.title = window:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    window.title = window:CreateFontString(nil, "ARTWORK", "GameTooltipHeaderText")
+    window.title:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
     window.title:SetPoint("TOPLEFT", MARGIN, -9)
-    window.title:SetWidth(WIDTH - MARGIN - 28)   -- up to the help button
+    window.title:SetPoint("TOPRIGHT", -HELP_ROOM, -9)
     window.title:SetJustifyH("LEFT")
     window.title:SetWordWrap(false)
 
-    window.loyalty = window:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    window.loyalty:SetPoint("TOPLEFT", MARGIN, -27)
-    window.points = window:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    window.points:SetPoint("TOPRIGHT", -MARGIN, -27)
+    window.loyalty = window:CreateFontString(nil, "ARTWORK", "GameTooltipText")
+    window.loyalty:SetPoint("TOPLEFT", MARGIN, -29)
+    window.points = window:CreateFontString(nil, "ARTWORK", "GameTooltipText")
+    window.points:SetPoint("TOPRIGHT", -MARGIN, -29)
 
     CreateHelpButton()
     CreateExperienceBar()

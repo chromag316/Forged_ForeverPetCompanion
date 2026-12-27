@@ -110,7 +110,7 @@ ns.STATS = {
 -- The pet itself
 ------------------------------------------------------------------------
 
--- "Level 12 Cat (Fluffy)", without the name while it's just the family's.
+-- "Level 12 Cat (Fluffy)", the name in white. Without the name while it's just the family's.
 function ns.PetTitle()
     local name = UnitName("pet")
     local family = UnitCreatureFamily("pet")
@@ -118,7 +118,7 @@ function ns.PetTitle()
     if AnySecret(name, family, level) then return nil end
     local title = UNIT_TYPE_LEVEL_TEMPLATE:format(level, family or "")
     if name and name ~= "" and name ~= UNKNOWNOBJECT and name ~= family then
-        title = title .. " (" .. name .. ")"
+        title = title .. " (|cffffffff" .. name .. "|r)"
     end
     return title
 end
