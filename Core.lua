@@ -8,7 +8,7 @@ local COMMANDS = "/fpet [show, hide, lock, unlock, reset]"
 -- The text uses the fonts of the game's tooltips, so it has their size.
 local WIDTH = 250       -- at least; a long title makes the window wider
 local MARGIN = 8
-local HELP_ROOM = 28    -- right of the title, for the help button
+local ICON_ROOM = 34    -- right of the title, for the happiness icon
 local ROW = 17          -- height of a stat row
 local STATS_TOP = 30    -- where the stats start without the hunter pet lines
 local HUNTER_LINES = 43 -- height of loyalty, training points and experience
@@ -53,7 +53,7 @@ end
 
 local function SetTitle(title)
     window.title:SetText(title)
-    local needed = MARGIN + math.ceil(window.title:GetUnboundedStringWidth()) + HELP_ROOM
+    local needed = MARGIN + math.ceil(window.title:GetUnboundedStringWidth()) + ICON_ROOM
     window:SetWidth(math.max(WIDTH, needed))
 end
 
@@ -142,33 +142,27 @@ local function SetLocked(locked)
     window:SetMouseClickEnabled(not locked)
 end
 
+-- The game's own happiness icon, moved from the pet frame to the window's
+-- corner, and back while the window is hidden. The game keeps updating it,
+-- and hides it without a hunter pet.
+local function PlaceHappinessIcon(inWindow)
+    local icon = PetFrameHappiness
+    icon:SetParent(inWindow and window or PetFrame)
+    icon:ClearAllPoints()
+    if inWindow then
+        icon:SetPoint("TOPRIGHT", window, "TOPRIGHT", -6, -5)
+    else
+        icon:SetPoint("LEFT", PetFrame, "RIGHT", 0, -4)   -- where the game has it
+    end
+    -- In the window, clicks go through it, to drag the window.
+    icon:SetMouseClickEnabled(not inWindow)
+end
+
 local function SetHidden(hidden)
     db.hidden = hidden
     window:SetShown(not hidden)
+    PlaceHappinessIcon(not hidden)
     Update()
-end
-
--- The help button opens the pet page of the character window by clicking the
--- game's own buttons, through Blizzard's click code. Calling ToggleCharacter
--- from here would taint it: opening the window also updates the player's
--- health text, and addon code may not touch that number.
-local OPEN_WINDOW = "/click CharacterMicroButton"
-local OPEN_PET_TAB = "/click PaperDollSidebarTab4"
-
--- Sets up what the click does, right before it happens.
-local function PrepareHelpClick(help)
-    help:SetAttribute("macrotext", "")
-    if InCombatLockdown() then
-        Print("the character window can't be opened from here in combat.")
-    elseif CharacterStatsPanePetScrollBox:IsVisible() then
-        help:SetAttribute("macrotext", OPEN_WINDOW)   -- closes it again
-    elseif not (UnitExists("pet") and HasPetUI()) then
-        Print("no active pet to show.")
-    elseif PaperDollFrame:IsVisible() then
-        help:SetAttribute("macrotext", OPEN_PET_TAB)
-    else
-        help:SetAttribute("macrotext", OPEN_WINDOW .. "\n" .. OPEN_PET_TAB)
-    end
 end
 
 local function Backdrop(frame, size)
@@ -231,26 +225,6 @@ local function CreateStatRow(stat)
     return row
 end
 
-local function CreateHelpButton()
-    local help = CreateFrame("Button", nil, window, "InsecureActionButtonTemplate")
-    help:SetSize(16, 16)
-    help:SetPoint("TOPRIGHT", -7, -7)
-    help:SetNormalTexture("Interface\\Icons\\INV_Misc_QuestionMark")
-    help:RegisterForClicks("LeftButtonUp")
-    help:SetAttribute("useOnKeyDown", false)
-    help:SetAttribute("type", "macro")
-    -- Not OnClick: that one is Blizzard's, and has to stay so.
-    help:SetScript("PreClick", PrepareHelpClick)
-    help:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("Forever Pet Companion", 1, 1, 1)
-        GameTooltip:AddLine("Click: open or close the pet page of the character window", 1, 0.82, 0, true)
-        GameTooltip:AddLine(COMMANDS, 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    help:SetScript("OnLeave", GameTooltip_Hide)
-end
-
 local function CreateWindow()
     window = CreateFrame("Frame", "ForgedForeverPetCompanionFrame", UIParent, "BackdropTemplate")
     window:SetSize(WIDTH, STATS_TOP)
@@ -270,7 +244,7 @@ local function CreateWindow()
     window.title = window:CreateFontString(nil, "ARTWORK", "GameTooltipHeaderText")
     window.title:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
     window.title:SetPoint("TOPLEFT", MARGIN, -9)
-    window.title:SetPoint("TOPRIGHT", -HELP_ROOM, -9)
+    window.title:SetPoint("TOPRIGHT", -ICON_ROOM, -9)
     window.title:SetJustifyH("LEFT")
     window.title:SetWordWrap(false)
 
@@ -279,7 +253,6 @@ local function CreateWindow()
     window.points = window:CreateFontString(nil, "ARTWORK", "GameTooltipText")
     window.points:SetPoint("TOPRIGHT", -MARGIN, -29)
 
-    CreateHelpButton()
     CreateExperienceBar()
     for i, stat in ipairs(ns.STATS) do
         statRows[i] = CreateStatRow(stat)
