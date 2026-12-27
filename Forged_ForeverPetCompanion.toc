@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: |cfff07d30Forged|r Forever Pet Companion
+## Notes: A small window with your pet's level, experience, armor, damage, attack power, critical strike and haste, and its buffs below the pet frame.
+## Author: Chromag
+## Version: 1.1.0
+## IconTexture: Interface\Icons\Ability_Hunter_BeastCall
+## SavedVariablesPerCharacter: ForgedForeverPetCompanionCharDB
+
+Stats.lua
+Buffs.lua
+Core.lua
