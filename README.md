@@ -19,11 +19,12 @@ per second, base and bonus attack power, and melee and spell values for critical
 The values are the ones on the pet page of the character window, and update as they change. If
 the game hides them from addons for a while, the window keeps the last ones it could read.
 
-## Pet buffs
+## Pet buffs and debuffs
 
-Your pet's buffs are drawn in a row below the pet frame, with the time left and the number of
-stacks on each icon. Hover one for its tooltip. The row moves, scales and hides with the pet
-frame, and works in combat. Longer lists continue on the next row, up to 15 buffs.
+Your pet's buffs are drawn in a row below the pet frame, and its debuffs in the row under them,
+with the time left and the number of stacks on each icon. Hover one for its tooltip. The rows
+move, scale and hide with the pet frame, and work in combat. Longer lists wrap, up to 15 buffs
+and 15 debuffs. They replace the pet frame's own debuff icons, which leave some debuffs out.
 
 ## Install
 

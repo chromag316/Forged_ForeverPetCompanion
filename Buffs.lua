@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- The pet's buffs, in a row below the game's pet frame.
+-- The pet's buffs, and its debuffs on the next row, below the game's pet frame.
 --
 -- The icons are drawn by Blizzard's aura container: the addon only says where
 -- they go and what they look like, so they keep working in combat, when the
@@ -9,11 +9,10 @@ local _, ns = ...
 local SIZE = 22
 local SPACING = 2
 local PER_ROW = 5       -- as wide as the pet frame
-local MAX_BUFFS = 15
+local MAX_ICONS = 15    -- of each
 
--- Lines up with the portrait's left edge, below the line right of the
--- portrait where the pet frame shows the pet's debuffs.
-local LEFT, TOP = 5, -60
+-- Right below the pet frame, from the portrait's left edge.
+local LEFT, TOP = 5, -50
 
 local function SetUpIcon(button)
     button:SetSize(SIZE, SIZE)
@@ -42,9 +41,37 @@ local function SetUpIcon(button)
     local count = overlay:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
     count:SetPoint("BOTTOMRIGHT", 1, 0)
     button:SetApplicationCount(count)
+    return overlay
+end
+
+-- Debuffs get the target frame's border, in the color of their type (magic,
+-- poison...), or red without one.
+local function SetUpDebuffIcon(button)
+    local overlay = SetUpIcon(button)
+    local border = overlay:CreateTexture(nil, "ARTWORK")
+    border:SetTexture("Interface\\Buttons\\UI-Debuff-Overlays")
+    border:SetTexCoord(0.296875, 0.5703125, 0, 0.515625)
+    border:SetPoint("TOPLEFT", -1, 1)
+    border:SetPoint("BOTTOMRIGHT", 1, -1)
+    button:AddDispelTypeTexture(border, {
+        style = Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset,
+        showWithoutDispelType = true,
+    })
 end
 
 local container
+
+local function AddGroup(name, filter, setUp)
+    container:AddAuraGroup(name, filter, {
+        maxFrameCount = MAX_ICONS,
+        initializeFrame = setUp,
+        layout = {
+            elementSpacing = SPACING, lineSpacing = SPACING, groupLineSpacing = SPACING,
+            elementWidth = SIZE, elementHeight = SIZE,
+            forceNewLine = true,   -- a group without icons takes no row
+        },
+    })
+end
 
 function ns.CreateBuffs()
     -- A child of the pet frame, so it shows, moves and scales with it.
@@ -52,14 +79,12 @@ function ns.CreateBuffs()
     container:SetPoint("TOPLEFT", PetFrame, "TOPLEFT", LEFT, TOP)
     container:SetFlowLayoutMaximumLineSize(PER_ROW * SIZE + (PER_ROW - 1) * SPACING)
     container:SetUnit("pet")
-    container:AddAuraGroup("Buffs", "HELPFUL", {
-        maxFrameCount = MAX_BUFFS,
-        initializeFrame = SetUpIcon,
-        layout = {
-            elementSpacing = SPACING, lineSpacing = SPACING,
-            elementWidth = SIZE, elementHeight = SIZE,
-        },
-    })
+    AddGroup("Buffs", "HELPFUL", SetUpIcon)
+    AddGroup("Debuffs", "HARMFUL", SetUpDebuffIcon)
+
+    -- The pet frame's own debuff icons: a filtered selection, in the same
+    -- place. Ours show them all.
+    PetFrame.AuraFrameContainer:Hide()
 end
 
 -- Another pet is still the unit "pet", so the container has to be told.
