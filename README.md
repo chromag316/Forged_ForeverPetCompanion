@@ -32,13 +32,12 @@ and enable it on the character select screen.
 
 ## Use
 
-Drag the window with the left mouse button. Click the question mark to open the pet page of the
-character window.
+Drag the window with the left mouse button. Click the question mark to open or close the pet
+page of the character window (not in combat).
 
 - `/fpet show`, `/fpet hide`: show or hide the window.
 - `/fpet lock`, `/fpet unlock`: a locked window can't be dragged, and clicks go through it.
 - `/fpet reset`: put the window back in its first position.
-- `/fpet pet`: open the pet page of the character window.
 
 Each character remembers its own window position, lock and visibility.
 

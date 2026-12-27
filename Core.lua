@@ -3,7 +3,7 @@ local addonName, ns = ...
 -- The pet window: who the pet is, its experience, and its combat stats.
 
 local TITLE = "|cfff07d30Forged|r Forever Pet Companion"
-local COMMANDS = "/fpet [show, hide, lock, unlock, reset, pet]"
+local COMMANDS = "/fpet [show, hide, lock, unlock, reset]"
 
 local WIDTH = 220
 local MARGIN = 8
@@ -138,18 +138,27 @@ local function SetHidden(hidden)
     Update()
 end
 
--- The pet page of the character window.
-local function OpenPetPage()
-    if not (UnitExists("pet") and HasPetUI()) then
-        Print("no active pet to show.")
-        return
-    end
+-- The help button opens the pet page of the character window by clicking the
+-- game's own buttons, through Blizzard's click code. Calling ToggleCharacter
+-- from here would taint it: opening the window also updates the player's
+-- health text, and addon code may not touch that number.
+local OPEN_WINDOW = "/click CharacterMicroButton"
+local OPEN_PET_TAB = "/click PaperDollSidebarTab4"
+
+-- Sets up what the click does, right before it happens.
+local function PrepareHelpClick(help)
+    help:SetAttribute("macrotext", "")
     if InCombatLockdown() then
         Print("the character window can't be opened from here in combat.")
-        return
+    elseif CharacterStatsPanePetScrollBox:IsVisible() then
+        help:SetAttribute("macrotext", OPEN_WINDOW)   -- closes it again
+    elseif not (UnitExists("pet") and HasPetUI()) then
+        Print("no active pet to show.")
+    elseif PaperDollFrame:IsVisible() then
+        help:SetAttribute("macrotext", OPEN_PET_TAB)
+    else
+        help:SetAttribute("macrotext", OPEN_WINDOW .. "\n" .. OPEN_PET_TAB)
     end
-    ToggleCharacter("PaperDollFrame", true)
-    PaperDollFrame_SetSidebar(PaperDollSidebarTabs, PaperDollSidebarTab4:GetID())
 end
 
 local function Backdrop(frame, size)
@@ -211,15 +220,19 @@ local function CreateStatRow(stat)
 end
 
 local function CreateHelpButton()
-    local help = CreateFrame("Button", nil, window)
+    local help = CreateFrame("Button", nil, window, "InsecureActionButtonTemplate")
     help:SetSize(16, 16)
     help:SetPoint("TOPRIGHT", -7, -7)
     help:SetNormalTexture("Interface\\Icons\\INV_Misc_QuestionMark")
-    help:SetScript("OnClick", OpenPetPage)
+    help:RegisterForClicks("LeftButtonUp")
+    help:SetAttribute("useOnKeyDown", false)
+    help:SetAttribute("type", "macro")
+    -- Not OnClick: that one is Blizzard's, and has to stay so.
+    help:SetScript("PreClick", PrepareHelpClick)
     help:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText("Forever Pet Companion", 1, 1, 1)
-        GameTooltip:AddLine("Click: open the pet page of the character window", 1, 0.82, 0, true)
+        GameTooltip:AddLine("Click: open or close the pet page of the character window", 1, 0.82, 0, true)
         GameTooltip:AddLine(COMMANDS, 1, 1, 1, true)
         GameTooltip:Show()
     end)
@@ -282,7 +295,6 @@ local commands = {
         ResetPosition()
         Print("position reset.")
     end,
-    pet = OpenPetPage,
 }
 
 local function OnSlash(message)
