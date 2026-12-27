@@ -21,8 +21,9 @@ the game hides them from addons for a while, the window keeps the last ones it c
 
 ## Pet buffs and debuffs
 
-Your pet's debuffs are drawn above the pet frame and its buffs below it. They look like your own:
-from right to left, with the time left under each icon and a colored border around debuffs. Hover
+Your pet's debuffs are drawn above the pet frame and its buffs below it. They run from
+right to left, in the size of the target frame's icons, with the time left on each icon and a
+colored border around debuffs. Hover
 one for its tooltip. They move, scale and hide with the pet frame, and work in combat. Longer
 lists wrap, up to 15 buffs and 15 debuffs. They replace the pet frame's own debuff icons, which
 leave some debuffs out.
