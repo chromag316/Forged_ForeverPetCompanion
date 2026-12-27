@@ -20,7 +20,7 @@ local MAX_ICONS = 15    -- of each
 
 -- From the pet frame's top right corner: where the rows end on the right, the
 -- bottom of the debuffs and the top of the buffs.
-local RIGHT, DEBUFFS_BOTTOM, BUFFS_TOP = -3, 10, -50
+local RIGHT, DEBUFFS_BOTTOM, BUFFS_TOP = -3, 5, -50
 
 -- The icon is at one end of the button, the time at the other.
 local function SetUpIcon(button, iconEnd, timeEnd)
