@@ -2,7 +2,7 @@
 
 A small window with your pet's stats for World of Warcraft Forever. For hunters and warlocks.
 
-- **Pet:** level, family and name.
+- **Pet:** name, level and family.
 - **Hunter pets:** loyalty, unspent training points (green when you have some, red when negative)
   and an experience bar. The bar says *Max Level* while your pet is at your level, since it can't
   gain experience then.
@@ -36,8 +36,8 @@ and enable it on the character select screen.
 ## Use
 
 Drag the window with the left mouse button. The pet frame's happiness icon
-sits in its corner, and is back on the pet frame while the window is hidden. Click it in the
-window to open or close the pet page of the character window (not in combat).
+sits just outside its top right corner, and is back on the pet frame while the window is hidden.
+Click it there to open or close the pet page of the character window (not in combat).
 
 - `/fpet show`, `/fpet hide`: show or hide the window.
 - `/fpet lock`, `/fpet unlock`: a locked window can't be dragged, and clicks go through it.

@@ -8,7 +8,8 @@ local COMMANDS = "/fpet [show, hide, lock, unlock, reset]"
 -- The text uses the fonts of the game's tooltips, so it has their size.
 local WIDTH = 250       -- at least; a long title makes the window wider
 local MARGIN = 8
-local ICON_ROOM = 34    -- right of the title, for the happiness icon
+local TITLE_GAP = 16    -- at least, between the name and the level
+local ICON_ROOM = 28    -- right of the window, for the happiness icon
 local ROW = 17          -- height of a stat row
 local STATS_TOP = 30    -- where the stats start without the hunter pet lines
 local HUNTER_LINES = 43 -- height of loyalty, training points and experience
@@ -51,10 +52,11 @@ local function UpdateHunterLines()
     end
 end
 
-local function SetTitle(title)
+local function SetTitle(title, level)
     window.title:SetText(title)
-    local needed = MARGIN + math.ceil(window.title:GetUnboundedStringWidth()) + ICON_ROOM
-    window:SetWidth(math.max(WIDTH, needed))
+    window.level:SetText(level)
+    local text = window.title:GetUnboundedStringWidth() + window.level:GetUnboundedStringWidth()
+    window:SetWidth(math.max(WIDTH, MARGIN + math.ceil(text) + TITLE_GAP + MARGIN))
 end
 
 -- Lays the window out for a hunter pet, another pet, or no pet.
@@ -62,6 +64,8 @@ local function Layout(hasPet, isHunterPet)
     window.loyalty:SetShown(isHunterPet)
     window.points:SetShown(isHunterPet)
     window.xpFrame:SetShown(isHunterPet)
+    -- Keeps the happiness icon on the screen too.
+    window:SetClampRectInsets(0, isHunterPet and ICON_ROOM or 0, 0, 0)
 
     local top = STATS_TOP + (isHunterPet and HUNTER_LINES or 0)
     for i, row in ipairs(statRows) do
@@ -76,6 +80,7 @@ end
 -- Forgets the last pet's numbers, so they can't be shown for a new pet.
 local function Clear()
     window.title:SetText("")
+    window.level:SetText("")
     window.loyalty:SetText("")
     window.points:SetText("")
     window.xp:SetValue(0)
@@ -92,12 +97,12 @@ local function Update()
     local isHunterPet = hasPet and ns.IsHunterPet()
     Layout(hasPet, isHunterPet)
     if not hasPet then
-        SetTitle("No active pet")
+        SetTitle("No active pet", "")
         return
     end
 
-    local title = ns.PetTitle()
-    if title then SetTitle(title) end
+    local title, level = ns.PetTitle()
+    if title then SetTitle(title, level) end
     if isHunterPet then UpdateHunterLines() end
     for _, row in ipairs(statRows) do
         local text, lines = row.stat.read()
@@ -177,15 +182,15 @@ local function CreatePetPageButton()
     window.petPageButton = button
 end
 
--- The game's own happiness icon, moved from the pet frame to the window's
--- corner, and back while the window is hidden. The game keeps updating it,
+-- The game's own happiness icon, moved from the pet frame to just outside the
+-- window's top right corner, and back while the window is hidden. The game keeps updating it,
 -- and hides it without a hunter pet.
 local function PlaceHappinessIcon(inWindow)
     local icon = PetFrameHappiness
     icon:SetParent(inWindow and window or PetFrame)
     icon:ClearAllPoints()
     if inWindow then
-        icon:SetPoint("TOPRIGHT", window, "TOPRIGHT", -6, -5)
+        icon:SetPoint("TOPLEFT", window, "TOPRIGHT", 2, -2)
     else
         icon:SetPoint("LEFT", PetFrame, "RIGHT", 0, -4)   -- where the game has it
     end
@@ -245,9 +250,8 @@ local function CreateStatRow(stat)
     row:SetHeight(ROW)
     row.stat = stat
     local label = row:CreateFontString(nil, "ARTWORK", "GameTooltipText")
-    label:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
     label:SetPoint("LEFT")
-    label:SetText(stat.label)
+    label:SetText(stat.label .. ":")
     row.value = row:CreateFontString(nil, "ARTWORK", "GameTooltipText")
     row.value:SetPoint("RIGHT")
     row.ShowTooltip = ShowStatTooltip
@@ -276,11 +280,12 @@ local function CreateWindow()
     end)
 
     window.title = window:CreateFontString(nil, "ARTWORK", "GameTooltipHeaderText")
-    window.title:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
+    window.title:SetTextColor(1, 1, 1)
     window.title:SetPoint("TOPLEFT", MARGIN, -9)
-    window.title:SetPoint("TOPRIGHT", -ICON_ROOM, -9)
-    window.title:SetJustifyH("LEFT")
-    window.title:SetWordWrap(false)
+    -- Like the rank in a spell's tooltip.
+    window.level = window:CreateFontString(nil, "ARTWORK", "GameTooltipHeaderText")
+    window.level:SetTextColor(GRAY_FONT_COLOR:GetRGB())
+    window.level:SetPoint("TOPRIGHT", -MARGIN, -9)
 
     window.loyalty = window:CreateFontString(nil, "ARTWORK", "GameTooltipText")
     window.loyalty:SetPoint("TOPLEFT", MARGIN, -29)

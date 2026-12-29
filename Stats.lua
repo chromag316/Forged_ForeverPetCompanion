@@ -110,17 +110,15 @@ ns.STATS = {
 -- The pet itself
 ------------------------------------------------------------------------
 
--- "Level 12 Cat (Fluffy)", the part in () in white. Without the name while it's just the family's.
+-- The pet's name, and "Level 12 Cat". A pet whose name isn't known yet goes by its family.
 function ns.PetTitle()
     local name = UnitName("pet")
     local family = UnitCreatureFamily("pet")
     local level = UnitLevel("pet")
     if AnySecret(name, family, level) then return nil end
-    local title = UNIT_TYPE_LEVEL_TEMPLATE:format(level, family or "")
-    if name and name ~= "" and name ~= UNKNOWNOBJECT and name ~= family then
-        title = title .. " |cffffffff(" .. name .. ")|r"
-    end
-    return title
+    family = family or ""
+    if not name or name == UNKNOWNOBJECT then name = family end
+    return name, UNIT_TYPE_LEVEL_TEMPLATE:format(level, family)
 end
 
 -- Only hunter pets have experience, loyalty and training points.
