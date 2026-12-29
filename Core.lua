@@ -280,14 +280,14 @@ local function CreateWindow()
     end)
 
     window.title = window:CreateFontString(nil, "ARTWORK", "GameTooltipHeaderText")
-    window.title:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
+    window.title:SetTextColor(1, 1, 1)
     window.title:SetPoint("TOPLEFT", MARGIN, -9)
-    -- Like the rank in a spell's tooltip.
     window.level = window:CreateFontString(nil, "ARTWORK", "GameTooltipHeaderText")
-    window.level:SetTextColor(GRAY_FONT_COLOR:GetRGB())
+    window.level:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
     window.level:SetPoint("TOPRIGHT", -MARGIN, -9)
 
     window.loyalty = window:CreateFontString(nil, "ARTWORK", "GameTooltipText")
+    window.loyalty:SetTextColor(GRAY_FONT_COLOR:GetRGB())
     window.loyalty:SetPoint("TOPLEFT", MARGIN, -29)
     window.points = window:CreateFontString(nil, "ARTWORK", "GameTooltipText")
     window.points:SetPoint("TOPRIGHT", -MARGIN, -29)
