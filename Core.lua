@@ -8,7 +8,7 @@ local COMMANDS = "/fpet [show, hide, lock, unlock, reset]"
 -- The text uses the fonts of the game's tooltips, so it has their size.
 local WIDTH = 250       -- at least; a long title makes the window wider
 local MARGIN = 8
-local TITLE_GAP = 16    -- at least, between the name and the level
+local TITLE_GAP = 16    -- at least, between the name and the text right of it
 local ICON_ROOM = 28    -- right of the window, for the happiness icon
 local ROW = 17          -- height of a stat row
 local STATS_TOP = 30    -- where the stats start without the hunter pet lines
@@ -52,10 +52,10 @@ local function UpdateHunterLines()
     end
 end
 
-local function SetTitle(title, level)
-    window.title:SetText(title)
-    window.level:SetText(level)
-    local text = window.title:GetUnboundedStringWidth() + window.level:GetUnboundedStringWidth()
+-- Makes room for the title and the text right of it.
+local function FitWidth(isHunterPet)
+    local right = isHunterPet and window.loyalty or window.level
+    local text = window.title:GetUnboundedStringWidth() + right:GetUnboundedStringWidth()
     window:SetWidth(math.max(WIDTH, MARGIN + math.ceil(text) + TITLE_GAP + MARGIN))
 end
 
@@ -64,6 +64,13 @@ local function Layout(hasPet, isHunterPet)
     window.loyalty:SetShown(isHunterPet)
     window.points:SetShown(isHunterPet)
     window.xpFrame:SetShown(isHunterPet)
+    -- The level is below the name, or right of it when there's no loyalty there.
+    window.level:ClearAllPoints()
+    if isHunterPet then
+        window.level:SetPoint("TOPLEFT", MARGIN, -29)
+    else
+        window.level:SetPoint("TOPRIGHT", -MARGIN, -11)
+    end
     -- Keeps the happiness icon on the screen too.
     window:SetClampRectInsets(0, isHunterPet and ICON_ROOM or 0, 0, 0)
 
@@ -97,13 +104,19 @@ local function Update()
     local isHunterPet = hasPet and ns.IsHunterPet()
     Layout(hasPet, isHunterPet)
     if not hasPet then
-        SetTitle("No active pet", "")
+        window.title:SetText("No active pet")
+        window.level:SetText("")
+        FitWidth(false)
         return
     end
 
     local title, level = ns.PetTitle()
-    if title then SetTitle(title, level) end
+    if title then
+        window.title:SetText(title)
+        window.level:SetText(level)
+    end
     if isHunterPet then UpdateHunterLines() end
+    FitWidth(isHunterPet)
     for _, row in ipairs(statRows) do
         local text, lines = row.stat.read()
         if text then
@@ -283,11 +296,10 @@ local function CreateWindow()
     window.title:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
     window.title:SetPoint("TOPLEFT", MARGIN, -9)
     window.level = window:CreateFontString(nil, "ARTWORK", "GameTooltipText")
-    window.level:SetPoint("TOPRIGHT", -MARGIN, -11)   -- on the line of the larger title
 
     window.loyalty = window:CreateFontString(nil, "ARTWORK", "GameTooltipText")
     window.loyalty:SetTextColor(GRAY_FONT_COLOR:GetRGB())
-    window.loyalty:SetPoint("TOPLEFT", MARGIN, -29)
+    window.loyalty:SetPoint("TOPRIGHT", -MARGIN, -11)   -- on the line of the larger title
     window.points = window:CreateFontString(nil, "ARTWORK", "GameTooltipText")
     window.points:SetPoint("TOPRIGHT", -MARGIN, -29)
 
