@@ -250,7 +250,6 @@ local function CreateStatRow(stat)
     row:SetHeight(ROW)
     row.stat = stat
     local label = row:CreateFontString(nil, "ARTWORK", "GameTooltipText")
-    label:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
     label:SetPoint("LEFT")
     label:SetText(stat.label .. ":")
     row.value = row:CreateFontString(nil, "ARTWORK", "GameTooltipText")
@@ -284,7 +283,7 @@ local function CreateWindow()
     window.title:SetTextColor(1, 1, 1)
     window.title:SetPoint("TOPLEFT", MARGIN, -9)
     window.level = window:CreateFontString(nil, "ARTWORK", "GameTooltipText")
-    window.level:SetTextColor(GRAY_FONT_COLOR:GetRGB())
+    window.level:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
     window.level:SetPoint("TOPRIGHT", -MARGIN, -11)   -- on the line of the larger title
 
     window.loyalty = window:CreateFontString(nil, "ARTWORK", "GameTooltipText")
