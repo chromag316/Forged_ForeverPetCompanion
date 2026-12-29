@@ -217,8 +217,8 @@ end
 
 local function CreateExperienceBar()
     local frame = CreateFrame("Frame", nil, window, "BackdropTemplate")
-    frame:SetPoint("TOPLEFT", 6, -45)
-    frame:SetPoint("TOPRIGHT", -6, -45)
+    frame:SetPoint("TOPLEFT", 6, -47)
+    frame:SetPoint("TOPRIGHT", -6, -47)
     frame:SetHeight(23)
     Backdrop(frame, 8)
 
@@ -280,7 +280,7 @@ local function CreateWindow()
     end)
 
     window.title = window:CreateFontString(nil, "ARTWORK", "GameTooltipHeaderText")
-    window.title:SetTextColor(1, 1, 1)
+    window.title:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
     window.title:SetPoint("TOPLEFT", MARGIN, -9)
     -- Like the rank in a spell's tooltip.
     window.level = window:CreateFontString(nil, "ARTWORK", "GameTooltipHeaderText")
